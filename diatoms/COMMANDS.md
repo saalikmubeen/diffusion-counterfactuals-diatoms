@@ -1165,6 +1165,85 @@ look-alike.
 
 ---
 
+## 28. Highlighting what a counterfactual changed (2026-11-09) ✅
+
+The professor found it hard to see what really changed. This step draws figures only: no training and no
+new DVCE runs. It reads the saved `.pth` files (and gradient logs, if any) and takes about 3 min for the
+full run.
+
+```bash
+B=DiatlasVCEs/clf_r50madry_random_eps1.0__diff_ft_v2_nativesize/L2_0_l1_0_l1.0_0.15_classifier_3_-1_-1_0.1_reg_lpips_0_example_200_steps_skip_100_start_p_sample_deg_0_s_1
+# full run (301 diatoms, 602 counterfactuals)
+python diatoms/highlight_changes.py --pth ${B}_wid_0_2_dvces/302.pth ${B}_wid_1_2_dvces/300.pth \
+    --out_dir results/dvce/highlight/full_r50eps1_ftv2
+# 50-diatom run with gradient logs (section 26): adds the classifier push column
+python diatoms/highlight_changes.py --pth ${B}_wid_0_1_dvces/100.pth --grad_logs ${B}_wid_0_1_dvces/gradient_logs \
+    --out_dir results/dvce/highlight/gradlog50
+# expert look-alike pairs (section 27): row 1 = look-alike, row 2 = random same-genus control;
+# overview = one look-alike counterfactual per expert pair
+python diatoms/highlight_changes.py --pth ${B}_wid_0_2_dvces/46.pth ${B}_wid_1_2_dvces/46.pth \
+    --pair_labels "expert look-alike" "random same genus" --overview 0 22 30 44 56 64 66 76 86 \
+    --out_dir results/dvce/highlight/expert_pairs
+```
+
+Each row is one counterfactual:
+
+    original | target (real training photo) | counterfactual | difference | changes outlined | [classifier push]
+
+- **Target:** one real training photo of the target species. It is seeded per species, so a species
+  always gets the same photo.
+- **Difference:** |counterfactual − original| per pixel, lightly smoothed. It uses one colour scale for
+  the whole run, so edit sizes can be compared across figures.
+- **Changes outlined:** red contours on the counterfactual around the regions that changed most in that
+  image. The difference is smoothed (σ 4), thresholded at 0.5 × the image's 99.5th percentile with a
+  floor of 0.03, and specks under 60 px are dropped.
+- **Classifier push:** only with `--grad_logs`. It shows where the classifier asked for changes, as in
+  section 26.
+
+Output: one figure per source diatom (`NNN.png`, two rows for its two targets; git-ignored) and
+`overview.png` (6 example counterfactuals).
+
+---
+
+## 29. Qualitative check against the expert's discriminative traits (2026-11-09) ✅
+
+The professor said a quantitative metric for the right traits would take too long for the class project.
+Instead, the expert-pair counterfactuals (section 27) are judged visually against the taxonomist's
+descriptor for each pair. This step draws figures only.
+
+```bash
+B=DiatlasVCEs/clf_r50madry_random_eps1.0__diff_ft_v2_nativesize/L2_0_l1_0_l1.0_0.15_classifier_3_-1_-1_0.1_reg_lpips_0_example_200_steps_skip_100_start_p_sample_deg_0_s_1
+python diatoms/expert_trait_sheets.py --pth ${B}_wid_0_2_dvces/46.pth ${B}_wid_1_2_dvces/46.pth \
+    --summary "APED_AMID:6:+:striae: dots become one bar" "CEUG_CLNT:4:+:areola density and shape" \
+    "NGRE_NGER:3:+:stria density" "NPAE_NIAR:3:+:valve width and shape" \
+    "DVUL_DEHR:1:-:apices cropped, costae distorted" "NPAL_NCPL:2:-:no central constriction or fibula spacing" \
+    --out_dir results/dvce/expert_traits
+```
+
+Output in `results/dvce/expert_traits/`:
+- **`<A>_<B>.png`:** one sheet per pair, titled with the expert's descriptor. Each row is one
+  counterfactual towards the look-alike, zoomed on the specimen:
+
+      original | target (real training photo) | counterfactual | changes outlined
+
+- **`summary.png`:** 4 positive examples (green, the trait matches the descriptor) and 2 negative examples
+  (red, it does not).
+- **`assessment.md`:** a per-trait reading of all 46 counterfactuals.
+
+| 17 descriptors (9 pairs) | |
+|---|---|
+| change towards the target in most counterfactuals | 7 |
+| partly (some counterfactuals or one direction) | 5 |
+| not visible | 3 |
+| cannot be judged (outside the 224 crop) | 2 |
+
+→ The counterfactuals reproduce the coarse traits: valve shape and width, stria density and areola shape.
+The clearest case is APED→AMID, where dotted striae become bar-shaped areolae. They miss the fine traits:
+the spacing of the central fibulae and the NCPL central constriction, which are a few pixels at 256 px.
+This is our reading only; the taxonomist has not confirmed it.
+
+---
+
 ## Where things are
 
 | Path | What |

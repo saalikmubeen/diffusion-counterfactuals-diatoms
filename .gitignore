@@ -28,3 +28,5 @@ Miniconda3-*.sh
 /course_report/
 # per-counterfactual gradient maps (regenerate with diatoms/gradient_maps.py)
 /results/dvce/gradient_maps/*/grad_*.png
+# per-diatom change-highlight figures (regenerate with diatoms/highlight_changes.py)
+/results/dvce/highlight/*/[0-9][0-9][0-9].png
