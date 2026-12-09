@@ -1,8 +1,9 @@
 # Expert look-alike counterfactuals vs. the taxonomist's discriminative traits
 
 This is a qualitative visual reading of the sheets in this folder. Each sheet shows one expert pair. Each
-row is one counterfactual towards the look-alike species: original | target (real training photo) |
-counterfactual | changes outlined. There are 46 counterfactuals over 9 pairs. CMEN <-> CMED is skipped
+row is one counterfactual image towards the look-alike species: original | target species (microscope
+image) | counterfactual image | counterfactual explanation (changes outlined). There are 46 counterfactual
+images over 9 pairs. CMEN <-> CMED is skipped
 because CMED is not in DIATLAS.
 
 **Verdicts:**

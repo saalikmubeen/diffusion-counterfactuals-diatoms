@@ -2,7 +2,9 @@
 
 One sheet per expert pair with every counterfactual towards the look-alike (target 1 of each source in
 evaluation/vce_pairs_expert.json), zoomed on the specimen:
-  original | target (real training photo) | counterfactual | changes outlined
+  original | target species (microscope image from the training set) | counterfactual image |
+  counterfactual explanation (changes outlined)
+p is the explained classifier's probability for the target species.
 The expert's discriminative descriptor of the pair is the sheet's title. Original, counterfactual and
 outline share one crop, so shape changes are visible; the target photo is cropped to its own specimen.
 
@@ -100,9 +102,9 @@ def main():
             y0, y1, x0, x1 = bbox(m)
             region = changed_region(absdiff[k], 4, 0.5, 0.03, 60)[y0:y1, x0:x1]
             panels = [(x[k][y0:y1, x0:x1], 1, f'original ({src})'),
-                      (crop_photo(target_photo(tgt, pool)), 255, f'target: real {tgt}\n(training photo)'),
-                      (cf[k][y0:y1, x0:x1], 1, f'counterfactual -> {tgt}\np {p_in[k]:.2f} -> {p_out[k]:.2f}'),
-                      (cf[k][y0:y1, x0:x1], 1, 'changes outlined')]
+                      (crop_photo(target_photo(tgt, pool)), 255, f'target species {tgt}\n(microscope image)'),
+                      (cf[k][y0:y1, x0:x1], 1, f'counterfactual image\np({tgt}) {p_in[k]:.2f} -> {p_out[k]:.2f}'),
+                      (cf[k][y0:y1, x0:x1], 1, 'counterfactual explanation\n(changes outlined)')]
             for c, (img, vmax, ttl) in enumerate(panels):
                 ax[r, c].imshow(img, cmap='gray', vmin=0, vmax=vmax)
                 ax[r, c].set_title(ttl, fontsize=8)

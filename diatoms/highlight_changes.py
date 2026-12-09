@@ -1,7 +1,7 @@
 """Make visible what a counterfactual really changed.
 
 One row per counterfactual:
-  original | target (real training photo) | counterfactual | difference | changes outlined | [classifier push]
+  original | target species (microscope image) | counterfactual image | difference | changes outlined | [classifier push]
 
 - difference: |counterfactual - original| per pixel (mean over RGB, lightly smoothed). Same colour scale
   for every row of the run (printed when the script runs), so edit sizes are comparable.
@@ -88,8 +88,8 @@ def changed_region(absdiff, sigma, level, floor, min_area):
 
 def draw(rows, push, classes, vmax, out, title=None, labels=None):
     n_col = 6 if push is not None else 5
-    heads = ['original', 'target\n(real training photo)', 'counterfactual',
-             'difference', 'changes outlined']
+    heads = ['original', 'target species\n(microscope image)', 'counterfactual image',
+             'difference', 'counterfactual explanation\n(changes outlined)']
     if push is not None:
         heads.append('classifier push\n(all DVCE steps)')
     fig, ax = plt.subplots(len(rows), n_col, figsize=(n_col * 2.3, len(rows) * 2.55), squeeze=False)
